@@ -2,12 +2,8 @@
 
 Create clean, minimal spaces to control which files and folders appear in your sidebar. Managing your file tree shouldn't be hard or clunky.
 
-![My Spaces Demo](https://github.com/hyeucong/obsidian-my-spaces/raw/main/assets/demo.gif)
 ![Images Demo](https://github.com/hyeucong/obsidian-my-spaces/raw/main/assets/pinned.png)
 
-## Feedback
-
-If you find a bug or would like to suggest an improvement, sidebar state or your case broken please open an issue on GitHub.
 
 ## Todo
 - [ ] Add Iconic compat
