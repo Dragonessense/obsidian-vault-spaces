@@ -5,9 +5,9 @@ Create clean, minimal spaces to control which files and folders appear in your s
 
 
 
-
-![Images Demo](https://github.com/Dragonessense/obsidian-vault-space/blob/e9a6ea1155202d05743e1697d0817c7b5965586d/assets/pinned.png)
 ![Vault Space Demo](https://github.com/Dragonessense/obsidian-vault-space/blob/e9a6ea1155202d05743e1697d0817c7b5965586d/assets/demo.gif)
+![Images Demo](https://github.com/Dragonessense/obsidian-vault-space/blob/e9a6ea1155202d05743e1697d0817c7b5965586d/assets/pinned.png)
+
 
 
  
