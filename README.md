@@ -11,7 +11,6 @@ If you find a bug or would like to suggest an improvement, sidebar state or your
 
 ## Todo
 - [ ] Add Iconic compat
-- [ ] Add hide external folders outside the spaces
 
 ## Features
 
