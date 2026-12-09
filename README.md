@@ -1,14 +1,14 @@
-# My Spaces
+# Personal Fork of My Spaces
 
 Create clean, minimal spaces to control which files and folders appear in your sidebar. Managing your file tree shouldn't be hard or clunky.
 
 ![Images Demo](https://github.com/hyeucong/obsidian-my-spaces/raw/main/assets/pinned.png)
 
+## New Features
 
-## Todo
-- [ ] Add Iconic compat
+-  Added plugin support for Iconic.
 
-## Features
+## Original Features
 
 - **Custom Spaces**: Separate your folder & file view with spaces.
 - **Header Icon Bar**: Toggle spaces directly from the File Explorer header.
@@ -23,6 +23,5 @@ Create clean, minimal spaces to control which files and folders appear in your s
 3. **Switch**: Click a space icon or run a command to filter your view.
 
 ## Installation
-- **Community Plugins**: Search for **My Spaces** & **Install** then **Enable**.
 - **Manual**: Place release files into `.obsidian/plugins/`.
 
