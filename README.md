@@ -10,9 +10,8 @@ Create clean, minimal spaces to control which files and folders appear in your s
 If you find a bug or would like to suggest an improvement, sidebar state or your case broken please open an issue on GitHub.
 
 ## Todo
-- [ ] Add more command
-- [ ] Cover more sidebar state/case if find any
-- [ ] Few more setting option
+- [ ] Add Iconic compat
+- [ ] Add hide external folders outside the spaces
 
 ## Features
 
