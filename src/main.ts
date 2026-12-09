@@ -19,6 +19,7 @@ import {
 } from './settings';
 
 import { IconSuggestModal } from './icons';
+import { renderNavButtons } from './nav-buttons';
 import {
     registerGlobalCommands,
     registerSpaceCommands,
@@ -333,129 +334,16 @@ export default class MySpacesPlugin extends Plugin {
     }
 
     renderNavButtons() {
-        const leaves = this.app.workspace.getLeavesOfType('file-explorer');
+        if (this.isUnloaded) return;
+        renderNavButtons(this);
+    }
 
-        leaves.forEach(leaf => {
-            const container = leaf.view.containerEl.querySelector('.nav-buttons-container') as HTMLElement;
-            if (!container) return;
-
-            if (this.settings.centerNavButtons) {
-                container.removeClass('spaces-left-nav');
-                container.addClass('spaces-center-nav');
-            } else {
-                container.removeClass('spaces-center-nav');
-                container.addClass('spaces-left-nav');
-            }
-
-            container.querySelectorAll('.spaces-custom-btn').forEach(el => el.remove());
-
-            if (this.settings.showDefaultBtn) {
-                const defaultBtn = container.createDiv({ cls: ['clickable-icon', 'nav-action-button', 'spaces-custom-btn'] });
-                defaultBtn.setAttribute('aria-label', this.settings.defaultStatusBarName || 'Default view');
-
-                setIcon(defaultBtn, this.settings.defaultSpaceIcon || 'home');
-
-                if (this.settings.activeSpaceId === 'default') {
-                    defaultBtn.addClass('is-active');
-                }
-                defaultBtn.addEventListener('click', () => { void this.setActiveSpace('default'); });
-
-                defaultBtn.addEventListener('contextmenu', (e: MouseEvent) => {
-                    e.preventDefault();
-                    const menu = new Menu();
-
-                    menu.addItem((item: MenuItem) => {
-                        item.setTitle('Change icon')
-                            .setIcon('pencil')
-                            .onClick(() => {
-                                new IconSuggestModal(this.app, (chosenIcon) => {
-                                    this.settings.defaultSpaceIcon = chosenIcon;
-                                    void this.saveSettings().then(() => {
-                                        this.renderNavButtons();
-                                        this.showNotice(`Updated home button icon to "${chosenIcon}"`);
-                                    });
-                                }).open();
-                            });
-                    });
-
-                    menu.showAtPosition({ x: e.clientX, y: e.clientY });
-                });
-            }
-
-            if (this.settings.showSpacesBtns) {
-                this.settings.spaces.forEach(space => {
-                    const spaceBtn = container.createDiv({ cls: ['clickable-icon', 'nav-action-button', 'spaces-custom-btn'] });
-                    spaceBtn.setAttribute('aria-label', space.name);
-                    setIcon(spaceBtn, space.icon);
-
-                    if (this.settings.activeSpaceId === space.id) {
-                        spaceBtn.addClass('is-active');
-                    }
-
-                    spaceBtn.addEventListener('click', () => { void this.setActiveSpace(space.id); });
-
-                    spaceBtn.addEventListener('contextmenu', (e: MouseEvent) => {
-                        e.preventDefault();
-                        const menu = new Menu();
-
-                        menu.addItem((item: MenuItem) => {
-                            item.setTitle('Rename space')
-                                .setIcon('type')
-                                .onClick(() => {
-                                    new SpaceRenameModal(this.app, this, space, (newName) => {
-                                        space.name = newName;
-                                        void this.saveSettings().then(() => {
-                                            this.registerSingleSpaceCommand(space);
-                                            this.renderNavButtons();
-                                            this.updateStatusBar();
-                                            this.showNotice(`Renamed space to "${newName}"`);
-                                        });
-                                    }).open();
-                                });
-                        });
-
-                        menu.addItem((item: MenuItem) => {
-                            item.setTitle('Change icon')
-                                .setIcon('pencil')
-                                .onClick(() => {
-                                    new IconSuggestModal(this.app, (chosenIcon) => {
-                                        space.icon = chosenIcon;
-                                        void this.saveSettings().then(() => {
-                                            this.renderNavButtons();
-                                            this.showNotice(`Updated icon for "${space.name}" to "${chosenIcon}"`);
-                                        });
-                                    }).open();
-                                });
-                        });
-
-                        menu.addItem((item: MenuItem) => {
-                            item.setTitle(`Delete "${space.name}"`)
-                                .setIcon('trash')
-                                .onClick(() => {
-                                    void this.deleteSpace(space.id);
-                                });
-                        });
-
-                        menu.showAtPosition({ x: e.clientX, y: e.clientY });
-                    });
-                });
-            }
-
-            if (!this.settings.hidePlusBtnCompletely) {
-                const plusBtn = container.createDiv({ cls: ['clickable-icon', 'nav-action-button', 'spaces-custom-btn'] });
-                plusBtn.setAttribute('aria-label', 'Add space');
-                setIcon(plusBtn, 'plus');
-
-                if (this.settings.showPlusBtnOnHoverOnly) {
-                    plusBtn.addClass('spaces-plus-hover-only');
-                }
-
-                plusBtn.addEventListener('click', () => {
-                    new SpaceCreateModal(this.app, this, (name, icon) => {
-                        void this.createNewSpace(name, icon);
-                    }).open();
-                });
-            }
+    saveHeaderIcon(message?: string) {
+        if (this.isUnloaded) return;
+        void this.saveSettings().then(() => {
+            if (this.isUnloaded) return;
+            this.renderNavButtons();
+            if (message) this.showNotice(message);
         });
     }
 

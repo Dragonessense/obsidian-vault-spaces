@@ -2,12 +2,14 @@ import { App, Setting, ButtonComponent, Notice, setIcon, TextComponent } from 'o
 import * as obsidian from 'obsidian';
 import MySpacesPlugin from './main';
 import { IconSuggestModal } from './icons';
+import type { IconicAppearance } from './iconic';
 import { registerSpaceCommands, registerSingleSpaceCommand } from './commands';
 
 export interface Space {
     id: string;
     name: string;
     icon: string;
+    iconicAppearance?: IconicAppearance;
     paths: string[];
     exclusions: string[];
 }
@@ -26,6 +28,8 @@ export interface MySpacesSettings {
     statusBarPrefix: string;
     defaultStatusBarName: string;
     defaultSpaceIcon: string;
+    defaultIconicAppearance?: IconicAppearance;
+    addSpaceIconicAppearance?: IconicAppearance;
     autoTrackNewItems: boolean;
     centerNavButtons: boolean;
     hidePlusBtnCompletely: boolean;
@@ -193,7 +197,7 @@ export class MySpacesSettingTab extends SafeSettingTab {
 
         const defaultIconSetting = new Setting(containerEl)
             .setName('Default view custom icon')
-            .setDesc('The explicit navigation button icon used when accessing your global default layout window.');
+            .setDesc('Base icon for the default view. Right-click the header button to customize it with Iconic.');
 
         const defaultPreviewContainer = defaultIconSetting.controlEl.createDiv({ cls: 'space-icon-preview' });
         setIcon(defaultPreviewContainer, this.plugin.settings.defaultSpaceIcon || 'home');
