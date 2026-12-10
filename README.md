@@ -18,6 +18,7 @@ Create clean, minimal spaces to control which files and folders appear in your s
 - **Header Icon Bar**: Toggle spaces directly from the File Explorer header.
 - **Command Palette**: Switch spaces instantly via hotkeys.
 - **Context Menu**: Right-click any file or folder to assign it to a space.
+- **Per-space visibility**: Hide selected files or folders in the Default view or any custom space.
 - **Icon Suggestions**: Built-in icon picker with live previews in settings.
 - **Iconic Support**: If the Iconic plugin is installed adds rich icon customization.
 
@@ -27,6 +28,12 @@ Create clean, minimal spaces to control which files and folders appear in your s
 2. **Assign**: Right-click any file or folder & add to space.
 3. **Switch**: Click a space icon or run a command to filter your view.
 4. **Custom Header Icons**: Right-click to change existing spaces with Iconic.
+
+### Hide and restore items
+
+Switch to the Default view or a custom space, right-click a file or folder in the File Explorer, and choose **Hide in "[space name]"**. Hiding a folder also hides its contents in that view. Each view keeps its own hidden-items list.
+
+To restore an item, right-click the view's header icon and choose **Manage hidden items**, then select **Unhide** next to its path. In Vault Spaces settings, use **Manage** under **Default view** or the eye icon beside a custom space.
 
 ## Installation
 - **Manual**: Place release files into `.obsidian/plugins/`.

@@ -4,6 +4,7 @@ import type MySpacesPlugin from './main';
 import { IconSuggestModal } from './icons';
 import { addIconicMenuItems, renderHeaderIcon } from './iconic';
 import type { IconicAppearance } from './iconic';
+import { HiddenItemsModal } from './space-visibility';
 
 export function renderNavButtons(plugin: MySpacesPlugin) {
     const { app, settings } = plugin;
@@ -57,6 +58,9 @@ export function renderNavButtons(plugin: MySpacesPlugin) {
                 addIconActions(menu, name, icon, settings.defaultIconicAppearance,
                     appearance => { settings.defaultIconicAppearance = appearance; },
                     chosenIcon => { settings.defaultSpaceIcon = chosenIcon; });
+                menu.addItem(item => item.setTitle('Manage hidden items').setIcon('eye-off').onClick(() => {
+                    new HiddenItemsModal(plugin, 'default').open();
+                }));
                 menu.showAtMouseEvent(event);
             });
         }
@@ -86,6 +90,10 @@ export function renderNavButtons(plugin: MySpacesPlugin) {
                         appearance => { space.iconicAppearance = appearance; },
                         chosenIcon => { space.icon = chosenIcon; },
                         () => settings.spaces.includes(space));
+
+                    menu.addItem(item => item.setTitle('Manage hidden items').setIcon('eye-off').onClick(() => {
+                        new HiddenItemsModal(plugin, space.id).open();
+                    }));
 
                     menu.addItem(item => item.setTitle(`Delete "${space.name}"`).setIcon('trash').onClick(() => {
                         void plugin.deleteSpace(space.id);

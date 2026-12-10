@@ -3,9 +3,14 @@ import * as obsidian from 'obsidian';
 import MySpacesPlugin from './main';
 import { IconSuggestModal } from './icons';
 import type { IconicAppearance } from './iconic';
+import { HiddenItemsModal } from './space-visibility';
 import { registerSpaceCommands, registerSingleSpaceCommand } from './commands';
 
-export interface Space {
+export interface SpaceVisibility {
+    hiddenPaths?: string[];
+}
+
+export interface Space extends SpaceVisibility {
     id: string;
     name: string;
     icon: string;
@@ -17,6 +22,7 @@ export interface Space {
 export interface MySpacesSettings {
     spaces: Space[];
     activeSpaceId: string;
+    defaultVisibility: SpaceVisibility;
     useDefaultName: boolean;
     defaultSpaceName: string;
     registerHotkeys: boolean;
@@ -39,6 +45,7 @@ export interface MySpacesSettings {
 export const DEFAULT_SETTINGS: MySpacesSettings = {
     spaces: [],
     activeSpaceId: 'default',
+    defaultVisibility: {},
     useDefaultName: false,
     defaultSpaceName: 'Untitled Space',
     registerHotkeys: false,
@@ -118,7 +125,7 @@ export class MySpacesSettingTab extends SafeSettingTab {
 
         new Setting(containerEl)
             .setName('Show default view button')
-            .setDesc('Display the home button in the file explorer header for switching to the unfiltered default view.')
+            .setDesc('Display the home button in the file explorer header for switching to the default view.')
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.showDefaultBtn)
                 .onChange((value) => {
@@ -182,8 +189,15 @@ export class MySpacesSettingTab extends SafeSettingTab {
             .setHeading();
 
         new Setting(containerEl)
+            .setName('Hidden items')
+            .setDesc('Manage the files and folders hidden in the default view.')
+            .addButton(button => button.setButtonText('Manage').onClick(() => {
+                new HiddenItemsModal(this.plugin, 'default').open();
+            }));
+
+        new Setting(containerEl)
             .setName('Default view display name')
-            .setDesc('The display text used for the default un-filtered view configuration status and label profiles.')
+            .setDesc('Name shown on the default view button and in the status bar.')
             .addText(text => text
                 .setPlaceholder('E.g., default, vault, base')
                 .setValue(this.plugin.settings.defaultStatusBarName)
@@ -373,6 +387,10 @@ export class MySpacesSettingTab extends SafeSettingTab {
                         }).open();
                     });
             });
+
+            spaceSetting.addButton(btn => btn.setIcon('eye-off')
+                .setTooltip(`Manage hidden items in "${space.name}"`)
+                .onClick(() => { new HiddenItemsModal(this.plugin, space.id).open(); }));
 
             spaceSetting.addButton(btn => {
                 btn.setIcon('trash')

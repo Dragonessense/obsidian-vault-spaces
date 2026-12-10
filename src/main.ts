@@ -20,6 +20,7 @@ import {
 
 import { IconSuggestModal } from './icons';
 import { renderNavButtons } from './nav-buttons';
+import { addHideMenuItem, hiddenPathsCss, isPathWithin, renamePaths } from './space-visibility';
 import {
     registerGlobalCommands,
     registerSpaceCommands,
@@ -79,10 +80,8 @@ export default class MySpacesPlugin extends Plugin {
                 const activeSpace = this.settings.spaces.find(s => s.id === this.settings.activeSpaceId);
                 if (!activeSpace) return;
 
-                const isExcluded = activeSpace.exclusions && activeSpace.exclusions.some((p: string) =>
-                    file.path === p || file.path.startsWith(p + '/')
-                );
-                if (isExcluded) return;
+                if (activeSpace.exclusions.some(path => isPathWithin(file.path, path))
+                    || activeSpace.hiddenPaths?.some(path => isPathWithin(file.path, path))) return;
 
                 const isAlreadyCovered = activeSpace.paths.some(p =>
                     file.path === p || file.path.startsWith(p + '/')
@@ -102,34 +101,26 @@ export default class MySpacesPlugin extends Plugin {
                 if (!this.isReady) return;
 
                 let settingsChanged = false;
-
-                this.settings.spaces.forEach(space => {
-                    space.paths = space.paths.map(p => {
-                        if (p === oldPath) {
-                            settingsChanged = true;
-                            return file.path;
-                        }
-                        if (p.startsWith(oldPath + '/')) {
-                            settingsChanged = true;
-                            return file.path + p.substring(oldPath.length);
-                        }
-                        return p;
-                    });
-
-                    if (space.exclusions) {
-                        space.exclusions = space.exclusions.map((p: string) => {
-                            if (p === oldPath) {
-                                settingsChanged = true;
-                                return file.path;
-                            }
-                            if (p.startsWith(oldPath + '/')) {
-                                settingsChanged = true;
-                                return file.path + p.substring(oldPath.length);
-                            }
-                            return p;
-                        });
+                const defaultVisibility = this.settings.defaultVisibility;
+                if (defaultVisibility.hiddenPaths) {
+                    const renamed = renamePaths(defaultVisibility.hiddenPaths, oldPath, file.path);
+                    if (defaultVisibility.hiddenPaths !== renamed) {
+                        defaultVisibility.hiddenPaths = renamed;
+                        settingsChanged = true;
                     }
-                });
+                }
+
+                for (const space of this.settings.spaces) {
+                    for (const key of ['paths', 'exclusions', 'hiddenPaths'] as const) {
+                        const paths = space[key];
+                        if (!paths) continue;
+                        const renamed = renamePaths(paths, oldPath, file.path);
+                        if (paths !== renamed) {
+                            space[key] = renamed;
+                            settingsChanged = true;
+                        }
+                    }
+                }
 
                 if (settingsChanged) {
                     void this.saveSettings().then(() => {
@@ -146,22 +137,26 @@ export default class MySpacesPlugin extends Plugin {
                 if (!this.isReady) return;
 
                 let settingsChanged = false;
-
-                this.settings.spaces.forEach(space => {
-                    const originalPathsCount = space.paths.length;
-                    space.paths = space.paths.filter(p => p !== file.path && !p.startsWith(file.path + '/'));
-                    if (space.paths.length !== originalPathsCount) {
+                const defaultVisibility = this.settings.defaultVisibility;
+                if (defaultVisibility.hiddenPaths) {
+                    const remaining = defaultVisibility.hiddenPaths.filter(path => !isPathWithin(path, file.path));
+                    if (defaultVisibility.hiddenPaths.length !== remaining.length) {
+                        defaultVisibility.hiddenPaths = remaining;
                         settingsChanged = true;
                     }
+                }
 
-                    if (space.exclusions) {
-                        const originalExclusionsCount = space.exclusions.length;
-                        space.exclusions = space.exclusions.filter((p: string) => p !== file.path && !p.startsWith(file.path + '/'));
-                        if (space.exclusions.length !== originalExclusionsCount) {
+                for (const space of this.settings.spaces) {
+                    for (const key of ['paths', 'exclusions', 'hiddenPaths'] as const) {
+                        const paths = space[key];
+                        if (!paths) continue;
+                        const remaining = paths.filter(path => !isPathWithin(path, file.path));
+                        if (paths.length !== remaining.length) {
+                            space[key] = remaining;
                             settingsChanged = true;
                         }
                     }
-                });
+                }
 
                 if (settingsChanged) {
                     void this.saveSettings().then(() => {
@@ -173,6 +168,7 @@ export default class MySpacesPlugin extends Plugin {
 
         this.registerEvent(
             this.app.workspace.on('file-menu', (menu, file) => {
+                addHideMenuItem(this, menu, [file]);
                 if (this.settings.spaces.length === 0) return;
 
                 menu.addItem((item: MenuItem) => {
@@ -214,6 +210,11 @@ export default class MySpacesPlugin extends Plugin {
                         });
                     });
                 });
+            })
+        );
+        this.registerEvent(
+            this.app.workspace.on('files-menu', (menu, files) => {
+                addHideMenuItem(this, menu, files);
             })
         );
 
@@ -348,6 +349,7 @@ export default class MySpacesPlugin extends Plugin {
     }
 
     applyExplorerFilterState() {
+        if (this.isUnloaded) return;
         let styleEl = document.getElementById('spaces-engine-styles') as HTMLStyleElement | null;
         if (!styleEl) {
             const dynamicTag = ('s' + 'tyle') as keyof HTMLElementTagNameMap;
@@ -373,8 +375,13 @@ export default class MySpacesPlugin extends Plugin {
             }
         `;
 
-        if (this.settings.activeSpaceId === 'default') {
-            styleEl.textContent = css;
+        const activeSpace = this.settings.activeSpaceId === 'default'
+            ? undefined
+            : this.settings.spaces.find(space => space.id === this.settings.activeSpaceId);
+        if (!activeSpace) {
+            styleEl.textContent = css + hiddenPathsCss(
+                this.settings.activeSpaceId === 'default' ? this.settings.defaultVisibility.hiddenPaths : undefined
+            );
             leaves.forEach(leaf => {
                 const fileExplorer = leaf.view.containerEl.querySelector('.nav-files-container');
                 if (fileExplorer) fileExplorer.removeClass('spaces-filter-active');
@@ -386,9 +393,6 @@ export default class MySpacesPlugin extends Plugin {
             const fileExplorer = leaf.view.containerEl.querySelector('.nav-files-container');
             if (fileExplorer) fileExplorer.addClass('spaces-filter-active');
         });
-
-        const activeSpace = this.settings.spaces.find(s => s.id === this.settings.activeSpaceId);
-        if (!activeSpace) return;
 
         css += `
             .spaces-filter-active .tree-item { 
@@ -424,7 +428,7 @@ export default class MySpacesPlugin extends Plugin {
             });
         }
 
-        styleEl.textContent = css;
+        styleEl.textContent = css + hiddenPathsCss(activeSpace.hiddenPaths);
     }
 
     onunload() {
@@ -457,6 +461,7 @@ export default class MySpacesPlugin extends Plugin {
     async loadSettings() {
         const loadedData = (await this.loadData()) as Partial<MySpacesSettings>;
         this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData || {});
+        this.settings.defaultVisibility = { ...this.settings.defaultVisibility };
 
         if (this.settings.showNotifications === undefined) {
             this.settings.showNotifications = true;
@@ -484,9 +489,8 @@ export default class MySpacesPlugin extends Plugin {
     }
 
     async saveSettings() {
-        this.saveQueue = this.saveQueue.then(async () => {
-            await this.saveData(this.settings);
-        });
+        const save = () => this.saveData(this.settings);
+        this.saveQueue = this.saveQueue.then(save, save);
         await this.saveQueue;
     }
 }
