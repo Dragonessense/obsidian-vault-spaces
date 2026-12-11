@@ -35,6 +35,9 @@ Switch to the Default view or a custom space, right-click a file or folder in th
 
 To restore an item, right-click the view's header icon and choose **Manage hidden items**, then select **Unhide** next to its path. In Vault Spaces settings, use **Manage** under **Default view** or the eye icon beside a custom space.
 
+## AI Disclosure 
+Parts of the code I added in this project were written or refined with assistance from [Claude / ChatGPT / Gemini]. All AI-generated or suggested code was reviewed, tested, and verified personally by myself.
+
 ## Installation
 - **Manual**: Place release files into `.obsidian/plugins/`.
 
